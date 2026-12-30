@@ -7,10 +7,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout pre-removal commit
+      - name: Checkout full history
         uses: actions/checkout@v4
         with:
-          ref: 8f71e5e
+          fetch-depth: 0
+
+      - name: Switch to pre-removal commit
+        run: |
+          COMMIT=$(git log --grep="ship as app.llmhub" --format="%P" -n 1)
+          if [ -n "$COMMIT" ]; then
+            echo "Checking out pre-removal commit: $COMMIT"
+            git checkout $COMMIT
+          else
+            echo "Commit not found by message, checking out 8f71e5e"
+            git checkout 8f71e5e || true
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
